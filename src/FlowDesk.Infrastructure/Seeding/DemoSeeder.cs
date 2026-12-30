@@ -1,5 +1,6 @@
 using FlowDesk.Application.Accounts;
 using FlowDesk.Domain.Approvals;
+using FlowDesk.Domain.Requests;
 using FlowDesk.Domain.Templates;
 using FlowDesk.Infrastructure.Identity;
 using FlowDesk.Infrastructure.Persistence;
@@ -64,13 +65,24 @@ internal sealed class DemoSeeder(
             [new(1, ApproverRole.Manager), new(2, ApproverRole.Finance), new(3, ApproverRole.ProcurementLead)])),
     ];
 
-    public async Task SeedAsync(string demoPassword, CancellationToken cancellationToken)
+    public Task SeedAsync(string demoPassword, CancellationToken cancellationToken) =>
+        RunAsync(demoPassword, deleteFirst: false, cancellationToken);
+
+    /// <summary>Deletes every request, template and notification, unlocks the accounts and seeds again.</summary>
+    public Task ResetAsync(string demoPassword, CancellationToken cancellationToken) =>
+        RunAsync(demoPassword, deleteFirst: true, cancellationToken);
+
+    private async Task RunAsync(string demoPassword, bool deleteFirst, CancellationToken cancellationToken)
     {
         // The retrying execution strategy requires user transactions to run inside it.
         await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             db.ChangeTracker.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            if (deleteFirst)
+            {
+                await DeleteWorkflowDataAsync(cancellationToken);
+            }
 
             foreach (var role in AppRoles.All)
             {
@@ -115,6 +127,21 @@ internal sealed class DemoSeeder(
             await samples.AddAsync(clock.GetUtcNow(), cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
+    }
+
+    private async Task DeleteWorkflowDataAsync(CancellationToken cancellationToken)
+    {
+        // Foreign keys do not cascade, so rows go before the rows they refer to.
+        await db.Notifications.ExecuteDeleteAsync(cancellationToken);
+        await db.Set<Approval>().ExecuteDeleteAsync(cancellationToken);
+        await db.Set<Activity>().ExecuteDeleteAsync(cancellationToken);
+        await db.Requests.ExecuteDeleteAsync(cancellationToken);
+        await db.Set<WorkflowStep>().ExecuteDeleteAsync(cancellationToken);
+        await db.Set<WorkflowVersion>().ExecuteDeleteAsync(cancellationToken);
+        await db.RequestTypes.ExecuteDeleteAsync(cancellationToken);
+        await db.Users.ExecuteUpdateAsync(
+            user => user.SetProperty(u => u.LockoutEnd, (DateTimeOffset?)null).SetProperty(u => u.AccessFailedCount, 0),
+            cancellationToken);
     }
 
     private static void EnsureSucceeded(IdentityResult result, string subject)

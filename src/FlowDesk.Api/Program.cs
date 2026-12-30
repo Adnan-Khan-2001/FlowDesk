@@ -27,7 +27,7 @@ var app = builder.Build();
 
 if (MaintenanceCommands.IsCommand(args))
 {
-    return await MaintenanceCommands.RunAsync(app, args[0]);
+    return await MaintenanceCommands.RunAsync(app.Services, args[0]);
 }
 
 app.UseExceptionHandler();
