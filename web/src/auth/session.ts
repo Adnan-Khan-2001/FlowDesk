@@ -30,3 +30,10 @@ export function useSession(): Session {
   if (!session) throw new Error('useSession must be used inside SessionProvider')
   return session
 }
+
+/** For pages inside the app shell, which renders only when someone is signed in. */
+export function useCurrentUser(): CurrentUser {
+  const { state } = useSession()
+  if (state.status !== 'signed-in') throw new Error('useCurrentUser needs a signed-in user')
+  return state.user
+}

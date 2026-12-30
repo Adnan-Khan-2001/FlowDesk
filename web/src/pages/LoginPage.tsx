@@ -28,6 +28,7 @@ export function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">
+        <title>Sign in · FlowDesk</title>
         <h1 className="text-2xl font-semibold">Sign in to FlowDesk</h1>
         <p className="mt-1 text-sm text-slate-600">Request and approval management</p>
 

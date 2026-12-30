@@ -4,12 +4,19 @@ interface NavItem {
   to: string
   label: string
   /** Leave out to show the item to everyone who is signed in. */
-  roles?: Role[]
+  role?: Role
 }
 
-/** Pages appear here only once they exist. The server enforces access; this only controls what is shown. */
-const items: NavItem[] = [{ to: '/', label: 'Home' }]
+/** The server enforces access. This only controls what is shown. */
+const items: NavItem[] = [
+  { to: '/', label: 'Home' },
+  { to: '/requests', label: 'My requests', role: 'Requester' },
+  { to: '/inbox', label: 'Approvals', role: 'Approver' },
+  { to: '/queue', label: 'My work', role: 'Agent' },
+  { to: '/all', label: 'All requests', role: 'Admin' },
+  { to: '/templates', label: 'Request types', role: 'Admin' },
+]
 
 export function navigationFor(roles: Role[]): NavItem[] {
-  return items.filter((item) => !item.roles || item.roles.some((role) => roles.includes(role)))
+  return items.filter((item) => !item.role || roles.includes(item.role))
 }

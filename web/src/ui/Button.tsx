@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes } from 'react'
 const styles = {
   primary: 'bg-teal-800 text-white hover:bg-teal-900',
   secondary: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
+  danger: 'bg-red-700 text-white hover:bg-red-800',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
