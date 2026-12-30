@@ -168,9 +168,4 @@ public class AccessTests(FlowDeskApp app)
 
     private static async Task<PagedResult<RequestSummaryDto>> ListAsync(HttpClient client, string query) =>
         (await client.GetFromJsonAsync<PagedResult<RequestSummaryDto>>($"/api/requests?{query}", Workflow.Json, Cancellation))!;
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
-    }
 }

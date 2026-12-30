@@ -28,15 +28,23 @@ public class PlatformTests(FlowDeskApp app)
     }
 
     [Fact]
-    public async Task Seeding_again_does_not_duplicate_accounts()
+    public async Task Seeding_again_adds_nothing()
     {
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<FlowDeskDbContext>();
         var before = (await db.Users.CountAsync(Cancellation), await db.UserRoles.CountAsync(Cancellation));
 
+        var samples = await SampleCountAsync(db);
         await app.SeedAsync();
 
         Assert.Equal(before, (await db.Users.CountAsync(Cancellation), await db.UserRoles.CountAsync(Cancellation)));
+        Assert.Equal((30, 30), (samples, await SampleCountAsync(db)));
+    }
+
+    private Task<int> SampleCountAsync(FlowDeskDbContext db)
+    {
+        var today = new DateTimeOffset(app.SeededOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        return db.Requests.CountAsync(r => r.CreatedAt < today && r.CreatedAt > today.AddDays(-60), Cancellation);
     }
 
     [Fact]

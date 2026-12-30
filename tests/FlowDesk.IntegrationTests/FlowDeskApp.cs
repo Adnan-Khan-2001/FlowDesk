@@ -27,8 +27,12 @@ public sealed class FlowDeskApp : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string DemoPassword { get; } = $"Aa1!{Guid.NewGuid():N}";
 
+    /// <summary>The UTC date the sample requests are counted back from.</summary>
+    public DateOnly SeededOn { get; private set; }
+
     public async ValueTask InitializeAsync()
     {
+        SeededOn = DateOnly.FromDateTime(DateTime.UtcNow);
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<FlowDeskDbContext>().Database.MigrateAsync();
         await SeedAsync();
