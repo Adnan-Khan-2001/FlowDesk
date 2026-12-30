@@ -90,9 +90,9 @@ namespace FlowDesk.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ActorId");
-
                     b.HasIndex("StepId");
+
+                    b.HasIndex("ActorId", "RequestId");
 
                     b.HasIndex("RequestId", "StepId")
                         .IsUnique();
@@ -196,7 +196,10 @@ namespace FlowDesk.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("CurrentStepSequence")
+                        .HasFilter("[CurrentStepSequence] IS NOT NULL");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CurrentStepSequence"), new[] { "VersionId", "RequesterId" });
 
                     b.HasIndex("Number")
                         .IsUnique();
@@ -206,6 +209,10 @@ namespace FlowDesk.Infrastructure.Persistence.Migrations
                     b.HasIndex("VersionId");
 
                     b.HasIndex("AssigneeId", "Status");
+
+                    b.HasIndex("CreatedAt", "Number");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("CreatedAt", "Number"), new[] { "Status", "DueAt", "TypeId" });
 
                     b.HasIndex("RequesterId", "CreatedAt");
 

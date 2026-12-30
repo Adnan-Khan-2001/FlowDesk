@@ -16,7 +16,7 @@ internal sealed class WorkflowStore(FlowDeskDbContext db) : IWorkflowStore
     public Task<Request?> FindRequestAsync(Guid id, Actor actor, CancellationToken cancellationToken) =>
         db.Requests
             .VisibleTo(actor)
-            .Include(r => r.Type).ThenInclude(t => t.Versions).ThenInclude(v => v.Steps)
+            .WithTemplate()
             .Include(r => r.Approvals)
             .Include(r => r.Activities)
             .AsSplitQuery()
@@ -34,7 +34,7 @@ internal sealed class WorkflowStore(FlowDeskDbContext db) : IWorkflowStore
 
     public Task<RequestType?> FindTypeAsync(Guid id, CancellationToken cancellationToken) =>
         db.RequestTypes
-            .Include(t => t.Versions).ThenInclude(v => v.Steps)
+            .Include(t => t.Versions.OrderByDescending(v => v.Version).Take(1)).ThenInclude(v => v.Steps)
             .AsSplitQuery()
             .SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
 

@@ -31,7 +31,7 @@ internal static class MaintenanceCommands
         }
 
         await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SeedAsync(password, CancellationToken.None);
-        Console.WriteLine("Demo accounts and request types are ready.");
+        Console.WriteLine("Demo accounts, request types and sample requests are ready.");
         return 0;
     }
 }

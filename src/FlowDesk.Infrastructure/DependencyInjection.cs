@@ -1,5 +1,6 @@
 using FlowDesk.Application.Accounts;
 using FlowDesk.Application.Common;
+using FlowDesk.Application.Dashboard;
 using FlowDesk.Application.Notifications;
 using FlowDesk.Application.Requests;
 using FlowDesk.Application.Templates;
@@ -47,10 +48,12 @@ public static class DependencyInjection
         services.AddScoped<IRequestQueries, RequestQueries>();
         services.AddScoped<IRequestTypeQueries, RequestTypeQueries>();
         services.AddScoped<INotificationQueries, NotificationQueries>();
+        services.AddScoped<IDashboardQueries, DashboardQueries>();
         services.AddScoped<RequestService>();
         services.AddScoped<RequestTypeService>();
         services.AddScoped<NotificationService>();
         services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<SampleRequests>();
         services.AddScoped<DemoSeeder>();
         services.AddHealthChecks().AddDbContextCheck<FlowDeskDbContext>("database");
 

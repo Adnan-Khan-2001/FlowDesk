@@ -8,11 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlowDesk.Infrastructure.Seeding;
 
-/// <summary>Creates the application roles, synthetic demo accounts and sample request types. Safe to run more than once.</summary>
-public sealed class DemoSeeder(
+/// <summary>Creates the application roles, synthetic demo accounts, request types and sample requests. Safe to run more than once.</summary>
+internal sealed class DemoSeeder(
     FlowDeskDbContext db,
     UserManager<AppUser> users,
     RoleManager<IdentityRole<Guid>> roles,
+    SampleRequests samples,
     TimeProvider clock)
 {
     private sealed record DemoUser(string UserName, string DisplayName, string[] Roles, ApproverRole[] ApproverRoles);
@@ -111,6 +112,7 @@ public sealed class DemoSeeder(
             }
 
             await db.SaveChangesAsync(cancellationToken);
+            await samples.AddAsync(clock.GetUtcNow(), cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
     }

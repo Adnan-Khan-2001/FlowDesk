@@ -76,7 +76,10 @@ internal static class WorkflowConfiguration
             entity.HasIndex(r => new { r.RequesterId, r.CreatedAt });
             entity.HasIndex(r => new { r.AssigneeId, r.Status });
             entity.HasIndex(r => new { r.Status, r.DueAt });
-            entity.HasIndex(r => r.CreatedAt);
+            entity.HasIndex(r => new { r.CreatedAt, r.Number }).IncludeProperties(r => new { r.Status, r.DueAt, r.TypeId });
+            entity.HasIndex(r => r.CurrentStepSequence)
+                .IncludeProperties(r => new { r.VersionId, r.RequesterId })
+                .HasFilter("[CurrentStepSequence] IS NOT NULL");
         });
 
         builder.Entity<Approval>(entity =>
@@ -88,6 +91,7 @@ internal static class WorkflowConfiguration
             });
             entity.Property(a => a.Id).ValueGeneratedNever();
             entity.HasIndex(a => new { a.RequestId, a.StepId }).IsUnique();
+            entity.HasIndex(a => new { a.ActorId, a.RequestId });
             StoreAsText(entity.Property(a => a.Decision));
             entity.Property(a => a.Comment).HasMaxLength(1000);
             entity.HasOne<WorkflowStep>().WithMany().HasForeignKey(a => a.StepId).OnDelete(DeleteBehavior.Restrict);

@@ -53,14 +53,9 @@ public sealed class RequestListQuery : PageQuery, IValidatableObject
             yield return new ValidationResult($"Sort by one of: {string.Join(", ", Sorts.Keys)}.", [nameof(Sort)]);
         }
 
-        if (CreatedFrom > CreatedTo)
+        foreach (var error in CreatedDates.Validate(CreatedFrom, CreatedTo))
         {
-            yield return new ValidationResult("The start date cannot be after the end date.", [nameof(CreatedFrom)]);
-        }
-
-        if (CreatedTo == DateOnly.MaxValue)
-        {
-            yield return new ValidationResult("Enter an earlier end date.", [nameof(CreatedTo)]);
+            yield return error;
         }
     }
 
