@@ -4,6 +4,7 @@ import { createBrowserRouter, Link } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { RequireRole } from './auth/RequireRole'
 import { SessionProvider } from './auth/SessionProvider'
+import { DashboardPage } from './dashboard/DashboardPage'
 import './index.css'
 import { AppShell } from './layout/AppShell'
 import { NotificationsPage } from './notifications/NotificationsPage'
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/dashboard', element: <DashboardPage /> },
       { path: '/notifications', element: <NotificationsPage /> },
       { path: '/requests/:id', element: <RequestDetailPage /> },
       {

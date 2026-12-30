@@ -108,3 +108,12 @@ export interface Notification {
   createdAt: string
   readAt: string | null
 }
+
+export interface Dashboard {
+  total: number
+  open: number
+  overdue: number
+  medianCycleHours: number | null
+  byStatus: { status: RequestStatus; count: number }[]
+  byType: { typeId: string; name: string; count: number }[]
+}

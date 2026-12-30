@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 import { expectAccessible, signIn } from './helpers'
 
 const accounts = [
-  { userName: 'requester', name: 'Riley Requester', menu: ['Home', 'My requests'] },
-  { userName: 'manager', name: 'Morgan Manager', menu: ['Home', 'My requests', 'Approvals'] },
-  { userName: 'agent.it', name: 'Ash IT Agent', menu: ['Home', 'My work'] },
-  { userName: 'admin', name: 'Alex Admin', menu: ['Home', 'All requests', 'Request types'] },
+  { userName: 'requester', name: 'Riley Requester', menu: ['Home', 'Dashboard', 'My requests'] },
+  { userName: 'manager', name: 'Morgan Manager', menu: ['Home', 'Dashboard', 'My requests', 'Approvals'] },
+  { userName: 'agent.it', name: 'Ash IT Agent', menu: ['Home', 'Dashboard', 'My work'] },
+  { userName: 'admin', name: 'Alex Admin', menu: ['Home', 'Dashboard', 'All requests', 'Request types'] },
 ]
 
 for (const account of accounts) {

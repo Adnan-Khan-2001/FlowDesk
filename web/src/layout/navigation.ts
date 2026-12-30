@@ -10,6 +10,7 @@ interface NavItem {
 /** The server enforces access. This only controls what is shown. */
 const items: NavItem[] = [
   { to: '/', label: 'Home' },
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/requests', label: 'My requests', role: 'Requester' },
   { to: '/inbox', label: 'Approvals', role: 'Approver' },
   { to: '/queue', label: 'My work', role: 'Agent' },
