@@ -88,7 +88,7 @@ Two safeguards protect against simultaneous decisions. The row version detects a
 | Workflow rules | Methods on the `Request` entity | Rules live in code; only routes and forms are configurable |
 | Form definition | A small, fixed set of field types, validated by our own code | Less expressive than JSON Schema, but easy to render, test and explain |
 | Time | Injected `TimeProvider` | Slightly more setup, but exact tests for overdue boundaries |
-| Dashboard | Queries on live tables | Would need pre-computed data at large volumes |
+| Dashboard | Queries on live tables | Would need pre-computed data at large volumes; [measured](erd.md#query-plan-review) with 50,000 requests |
 
 ## Environments
 

@@ -77,7 +77,7 @@ The commands are in the [README](../README.md).
 - Loading a request also loads every version of its template. This is fine at demo scale and will be reviewed in WO-05.
 - There are no screens for requests until WO-04. The dashboard arrives in WO-05.
 
-## WO-04 User interface (2026-12-30): awaiting owner review
+## WO-04 User interface (2026-12-30): accepted
 
 **Done:** home page with live counts, request lists with filters, request form built from the template, request details with approvals and history, approval inbox, agent queue, template editor and notifications.
 
@@ -106,3 +106,32 @@ Automated accessibility checks find only some problems. A manual check with a sc
 **Known limitations**
 - The template editor and the request type list load at most 100 request types.
 - Notifications refresh when the user changes page, not live.
+
+## WO-05 Reporting and reliability (2026-12-30): awaiting owner review
+
+**Done:** management dashboard with date filters, type and date filters on every request list, 30 sample requests covering every status, and a review of indexes and query plans.
+
+**Checks run on the development machine**
+
+| Check | Result |
+|---|---|
+| Unit tests | 105 passed |
+| Integration tests on LocalDB | 68 passed |
+| Browser tests in Edge, at desktop and mobile sizes | 26 passed |
+| Automated WCAG 2.1 AA checks (axe), now including the dashboard | No violations |
+| Query plans with 50,030 synthetic requests | Reviewed; results in [erd.md](erd.md#query-plan-review) |
+| Web lint and build | Passed |
+
+**Decisions**
+- Everyone signed in can open the dashboard, but it counts only the requests they can see. Admins can also open the requests behind the overdue, status and type figures.
+- The sample requests go through the same code as real ones, so their history, approvals and notifications follow the same rules.
+- `seed` adds the samples only when the database holds fewer than 30 requests, so running it again does not repeat them.
+- The dashboard response has one field that the specification does not list: `total`.
+
+**Problem found by the query plan review and fixed:** with 50,000 requests, an approver's dashboard took 2.6 seconds. Rewriting the visibility query and changing the indexes brought it to between 0.3 and 0.5 seconds.
+
+**Also fixed:** loading a request no longer loads every version of its template, which was a known limitation of WO-03.
+
+**Known limitations**
+- Dates in filters are UTC, so a request created near midnight local time can fall on the neighbouring day.
+- The timings are from one user on a debug build, not a load test.

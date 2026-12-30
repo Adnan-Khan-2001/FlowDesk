@@ -116,12 +116,30 @@ Foreign keys do not cascade deletes. Requests, approvals and activity are never 
 |---|---|
 | Request `(RequesterId, CreatedAt)` | Requester's list |
 | Request `(AssigneeId, Status)` | Agent queue |
-| Request `(Status, DueAt)` | Overdue count, inbox |
-| Request `(CreatedAt)` | Dashboard date filter |
+| Request `(Status, DueAt)` | Status and overdue counts |
+| Request `(CreatedAt, Number)`, including `Status`, `DueAt` and `TypeId` | Default list order, date filter |
+| Request `(CurrentStepSequence)`, only where it is not null, including `VersionId` and `RequesterId` | Approval inbox |
+| Approval `(ActorId, RequestId)` | Requests a user has decided |
 | Activity `(RequestId, Sequence)` | Timeline |
 | Notification `(UserId, ReadAt)` | Notification list |
 
-These are starting points. WO-05 checks them against real query plans with seeded data.
+Unique constraints and the remaining foreign keys have their own indexes.
+
+### Query plan review
+
+WO-05 checked the main pages against a temporary database of 50,030 synthetic requests, 60,206 approvals and 2,011 users. Logical reads count the 8 KB pages a query touches, so they do not depend on how busy the computer is.
+
+| Query | Reads before | Reads after | Change |
+|---|---|---|---|
+| Approver's dashboard, all queries | 868,718 | 3,786 | Visibility rule and approval indexes |
+| Agent's dashboard, all queries | 46,607 | 3,457 | Visibility rule and approval indexes |
+| Admin's list, first page | 2,101 | 213 | `(CreatedAt, Number)` |
+| Admin's dashboard for one month, all queries | 2,827 | 2,064 | `(CreatedAt, Number)` |
+| Approval inbox, count | 6,709 | 24 | `(CurrentStepSequence)` |
+
+- The visibility rule was one condition joined with "or", so the database tested every request against every rule. It is now a list of request IDs per rule, combined. The approver's dashboard fell from 2.6 seconds to between 0.3 and 0.5 seconds.
+- Opening page 50 of the admin's list now costs more reads (3,295 instead of 2,103) but less processor time, because it no longer sorts the whole table.
+- Three queries still scan the request table, at about 2,100 reads each: the median cycle time, the list sorted by priority and the overdue list. Indexes for them would slow every write, so they were left out.
 
 ## Notes
 

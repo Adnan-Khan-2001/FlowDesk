@@ -2,7 +2,7 @@
 
 Internal request and approval management: employees submit IT, HR or procurement requests, approvers decide them in sequence, and agents fulfil them.
 
-> **Status: in development.** The full request workflow works, from template to completion. The management dashboard comes next; see the [work orders](docs/work-orders.md).
+> **Status: in development.** The full request workflow and the management dashboard work. The release work comes next; see the [work orders](docs/work-orders.md).
 >
 > This is a personal demonstration project by Adnan Khan, built with AI assistance. It is not a former employer's system, and all accounts and data are synthetic.
 
@@ -28,7 +28,7 @@ You need the .NET 10 SDK (10.0.300 or a later 10.0 version), Node.js 24 and SQL 
    dotnet user-secrets set "Seed:DemoPassword" <your password> --project src/FlowDesk.Api
    ```
 
-3. Create the database, demo accounts and sample request types:
+3. Create the database, demo accounts, request types and 30 sample requests:
 
    ```powershell
    dotnet run --project src/FlowDesk.Api -- migrate

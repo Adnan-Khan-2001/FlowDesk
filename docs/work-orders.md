@@ -7,8 +7,8 @@ Each work order stops for owner review. The next one starts only after approval,
 | WO-01 Discovery | Accepted |
 | WO-02 Foundation | Accepted |
 | WO-03 Domain and API | Accepted |
-| WO-04 User interface | Awaiting owner review |
-| WO-05 Reporting and reliability | Not started |
+| WO-04 User interface | Accepted |
+| WO-05 Reporting and reliability | Awaiting owner review |
 | WO-06 Release | Not started |
 
 ## WO-01 Discovery

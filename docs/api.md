@@ -72,7 +72,7 @@ Request details include `allowedActions`: what the current user can do now, such
 
 | Method and path | Access | Purpose | Source |
 |---|---|---|---|
-| GET /api/dashboard | Signed in | Metrics over visible requests; accepts `createdFrom` and `createdTo` | Spec |
+| GET /api/dashboard | Signed in | Metrics over visible requests; accepts `createdFrom` and `createdTo`, as in the request list | Spec |
 | GET /api/notifications | Signed in | Own notifications; accepts `unreadOnly` | Spec |
 | POST /api/notifications/{id}/read | Owner | Mark as read | Added |
 | GET /api/agents | Admin | Agents available for assignment | Added |
@@ -121,6 +121,7 @@ Dashboard:
 
 ```json
 {
+  "total": 30,
   "open": 14,
   "overdue": 3,
   "medianCycleHours": 41.5,
@@ -129,7 +130,7 @@ Dashboard:
 }
 ```
 
-Values are illustrative. `medianCycleHours` is `null` when no request has been completed.
+Values are illustrative. `medianCycleHours` is `null` when no request has been completed. `byStatus` lists every status, including those with no requests. `byType` lists only types that have requests.
 
 Conflict:
 
