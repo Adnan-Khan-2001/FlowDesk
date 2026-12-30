@@ -4,6 +4,9 @@ export default defineConfig({
   testDir: '.',
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // Each test signs in several people, and the first use of each feature after a restart is slow.
+  workers: 2,
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173',
