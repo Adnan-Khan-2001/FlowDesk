@@ -1,0 +1,56 @@
+# Local demo only: it uses the SQL Server administrator account and plain HTTP on localhost.
+name: flowdesk
+
+x-app: &app
+  image: flowdesk:local
+  build: .
+  environment: &app-environment
+    ConnectionStrings__FlowDesk: "Server=db;Database=FlowDesk;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set it in .env};TrustServerCertificate=True"
+    Security__RequireHttps: "false"
+    DataProtection__KeysPath: /keys
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set it in .env}
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  seed:
+    <<: *app
+    command: ["seed"]
+    environment:
+      <<: *app-environment
+      Seed__DemoPassword: ${DEMO_PASSWORD:?Set it in .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  app:
+    <<: *app
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - keys:/keys
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  keys:

@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Throwaway password for a database that exists only during this job.
+      SA_PASSWORD: Ci-only-${{ github.run_id }}
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-only-${{ github.run_id }}
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $MSSQL_SA_PASSWORD -Q 'SELECT 1' -b"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore FlowDesk.slnx --locked-mode
+      - run: dotnet format FlowDesk.slnx --verify-no-changes --no-restore
+      - run: dotnet build FlowDesk.slnx -c Release --no-restore
+      - run: dotnet test --project tests/FlowDesk.UnitTests -c Release --no-build
+      - run: dotnet test --project tests/FlowDesk.IntegrationTests -c Release --no-build
+        env:
+          FLOWDESK_TEST_SQL: Server=localhost;User Id=sa;Password=${{ env.SA_PASSWORD }};TrustServerCertificate=True
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  browser:
+    # Builds the containers and runs the browser tests against them.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MSSQL_SA_PASSWORD: Ci-only-${{ github.run_id }}
+      DEMO_PASSWORD: Ci-only-demo-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait db
+      - run: docker compose up --build --detach
+      - name: Wait for the app
+        run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/health
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - run: npm ci
+        working-directory: tests/e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - run: npm test
+        working-directory: tests/e2e
+        env:
+          E2E_BASE_URL: http://localhost:8080
+          E2E_DEMO_PASSWORD: ${{ env.DEMO_PASSWORD }}
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report
