@@ -67,6 +67,45 @@ public class RequestLifecycleTests
         Assert.Equal(historyBefore, request.Activities.Count);
     }
 
+    [Theory]
+    [MemberData(nameof(EveryStatus))]
+    public void Offered_actions_are_exactly_the_ones_that_work(RequestStatus status)
+    {
+        var requester = new Actor(Build.RequesterId, IsAdmin: true, IsAgent: true, IsApprover: true, Build.AllRoles);
+        foreach (var actor in new[] { requester, Build.Manager, Build.Finance, Build.Admin, Build.Agent, Build.Approver() })
+        {
+            var offered = Build.InStatus(status).ActionsFor(actor);
+            var working = Enum.GetValues<RequestAction>().Where(action => Works(Build.InStatus(status), actor, action));
+            Assert.Equal(working, offered.Order());
+        }
+    }
+
+    public static TheoryData<RequestStatus> EveryStatus() => [.. Enum.GetValues<RequestStatus>()];
+
+    private static bool Works(Request request, Actor actor, RequestAction action)
+    {
+        try
+        {
+            switch (action)
+            {
+                case RequestAction.Edit: request.Edit(actor.Id, Priority.Low, request.Payload); break;
+                case RequestAction.Submit: request.Submit(actor.Id, Build.AllRoles, Build.Start); break;
+                case RequestAction.Cancel: request.Cancel(actor.Id, Build.Start); break;
+                case RequestAction.Approve: request.Approve(actor, null, Build.Start); break;
+                case RequestAction.Reject: request.Reject(actor, "Reason", Build.Start); break;
+                case RequestAction.Assign: request.Assign(actor, Guid.NewGuid(), Build.Start); break;
+                case RequestAction.Start: request.Start(actor, Build.Start); break;
+                case RequestAction.Complete: request.Complete(actor, Build.Start); break;
+            }
+
+            return true;
+        }
+        catch (DomainException)
+        {
+            return false;
+        }
+    }
+
     [Fact]
     public void Steps_are_approved_in_order_and_every_move_is_recorded()
     {

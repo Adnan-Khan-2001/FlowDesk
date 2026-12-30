@@ -22,6 +22,16 @@ internal sealed class WorkflowStore(FlowDeskDbContext db) : IWorkflowStore
             .AsSplitQuery()
             .SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
 
+    public Task<bool> WasDecidedByAnotherAsync(Guid id, Actor actor, CancellationToken cancellationToken)
+    {
+        var roles = actor.IsApprover ? actor.ApproverRoles.ToArray() : [];
+        return db.Requests.AnyAsync(
+            r => r.Id == id
+                && r.RequesterId != actor.Id
+                && r.Approvals.Any(a => r.Version.Steps.Any(s => s.Id == a.StepId && roles.Contains(s.ApproverRole))),
+            cancellationToken);
+    }
+
     public Task<RequestType?> FindTypeAsync(Guid id, CancellationToken cancellationToken) =>
         db.RequestTypes
             .Include(t => t.Versions).ThenInclude(v => v.Steps)

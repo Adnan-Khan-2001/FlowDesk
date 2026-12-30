@@ -98,6 +98,7 @@ internal sealed class RequestQueries(FlowDeskDbContext db, TimeProvider clock) :
             })],
             [.. request.Activities.OrderBy(a => a.Sequence)
                 .Select(a => new ActivityDto(a.Action, a.FromStatus, a.ToStatus, users[a.ActorId], a.At))],
+            request.ActionsFor(actor),
             request.RowVersion);
     }
 

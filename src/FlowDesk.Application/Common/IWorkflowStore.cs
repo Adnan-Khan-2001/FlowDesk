@@ -10,6 +10,9 @@ public interface IWorkflowStore
     /// <summary>Returns null when the request does not exist or the actor may not see it.</summary>
     Task<Request?> FindRequestAsync(Guid id, Actor actor, CancellationToken cancellationToken);
 
+    /// <summary>True when someone else has already decided a step this actor could have decided.</summary>
+    Task<bool> WasDecidedByAnotherAsync(Guid id, Actor actor, CancellationToken cancellationToken);
+
     Task<RequestType?> FindTypeAsync(Guid id, CancellationToken cancellationToken);
 
     Task<bool> TypeNameExistsAsync(string name, CancellationToken cancellationToken);

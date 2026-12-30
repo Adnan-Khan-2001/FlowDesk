@@ -36,6 +36,26 @@ public class ConcurrencyTests(FlowDeskApp app)
         }
     }
 
+    [Theory]
+    [InlineData("approve")]
+    [InlineData("reject")]
+    public async Task Approver_with_an_outdated_page_is_told_that_a_colleague_decided(string firstDecision)
+    {
+        var type = await app.CreateTypeAsync("Manager");
+        using var requester = await app.SignInAsync("requester");
+        using var first = await app.SignInAsync("manager");
+        using var second = await app.SignInAsync("manager2");
+        using var otherRole = await app.SignInAsync("hrlead");
+        var opened = await requester.SubmitNewAsync(type.Id);
+
+        await first.DoAsync(opened, firstDecision, new { comment = "Decided first" });
+
+        using var late = await second.TryAsync(opened, "approve");
+        Assert.Equal("stale-request", await late.ConflictCodeAsync());
+        using var unrelated = await otherRole.TryAsync(opened, "approve");
+        Assert.Equal(HttpStatusCode.NotFound, unrelated.StatusCode);
+    }
+
     [Fact]
     public async Task Database_refuses_a_second_decision_that_was_loaded_before_the_first_was_saved()
     {

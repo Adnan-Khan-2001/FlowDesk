@@ -73,6 +73,7 @@ public sealed record RequestDetailDto(
     IReadOnlyDictionary<string, JsonElement> Payload,
     IReadOnlyList<ApprovalStepDto> Steps,
     IReadOnlyList<ActivityDto> Timeline,
+    IReadOnlyList<RequestAction> AllowedActions,
     byte[] RowVersion);
 
 /// <summary>Every query returns only what the actor may see.</summary>

@@ -103,7 +103,15 @@ public sealed class RequestService(IWorkflowStore store, IUserDirectory users, T
     private async Task ChangeAsync(
         Actor actor, Guid id, byte[] rowVersion, Func<Request, DateTimeOffset, Task> change, CancellationToken cancellationToken)
     {
-        var request = await store.FindRequestAsync(id, actor, cancellationToken) ?? throw new NotFoundException();
+        var request = await store.FindRequestAsync(id, actor, cancellationToken);
+        if (request is null)
+        {
+            // A request leaves an approver's view once a colleague decides it. Someone who still has it open
+            // needs to hear that it changed, not that it never existed.
+            throw await store.WasDecidedByAnotherAsync(id, actor, cancellationToken)
+                ? ConflictException.Stale()
+                : new NotFoundException();
+        }
 
         // BR-15. Saving checks again, which catches a change made between here and there.
         if (!request.RowVersion.AsSpan().SequenceEqual(rowVersion))

@@ -190,6 +190,45 @@ public sealed class Request
         Status is RequestStatus.Submitted or RequestStatus.InReview or RequestStatus.Approved or RequestStatus.InProgress
         && now > DueAt;
 
+    /// <summary>
+    /// The actions this user can take now, so screens offer only what would work. The methods above still enforce
+    /// every rule, and a unit test checks that the two agree.
+    /// </summary>
+    public IReadOnlyList<RequestAction> ActionsFor(Actor actor)
+    {
+        var actions = new List<RequestAction>();
+        if (actor.Id == RequesterId)
+        {
+            actions.AddRange(Status switch
+            {
+                RequestStatus.Draft => [RequestAction.Edit, RequestAction.Submit, RequestAction.Cancel],
+                RequestStatus.Submitted => [RequestAction.Cancel],
+                _ => Array.Empty<RequestAction>(),
+            });
+        }
+        else if (CurrentStep is { } step && actor.CanDecideAs(step.ApproverRole))
+        {
+            actions.AddRange([RequestAction.Approve, RequestAction.Reject]);
+        }
+
+        if (actor.IsAdmin && Status is RequestStatus.Approved or RequestStatus.InProgress)
+        {
+            actions.Add(RequestAction.Assign);
+        }
+
+        if (actor.IsAgent && actor.Id == AssigneeId)
+        {
+            actions.AddRange(Status switch
+            {
+                RequestStatus.Approved => [RequestAction.Start],
+                RequestStatus.InProgress => [RequestAction.Complete],
+                _ => Array.Empty<RequestAction>(),
+            });
+        }
+
+        return actions;
+    }
+
     private void SetDraftContent(Priority priority, IReadOnlyDictionary<string, JsonElement> payload)
     {
         UseVersion(Type.CurrentVersion);

@@ -26,6 +26,19 @@ public enum Decision
     Rejected,
 }
 
+/// <summary>What a user can do to a request.</summary>
+public enum RequestAction
+{
+    Edit,
+    Submit,
+    Cancel,
+    Approve,
+    Reject,
+    Assign,
+    Start,
+    Complete,
+}
+
 public enum ActivityAction
 {
     Created,
