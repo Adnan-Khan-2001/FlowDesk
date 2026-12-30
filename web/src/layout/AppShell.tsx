@@ -99,7 +99,7 @@ function SignedInShell({ user }: { user: CurrentUser }) {
               <li key={item.to} className="shrink-0">
                 <NavLink
                   to={item.to}
-                  end={item.to === '/'}
+                  end={item.end}
                   className={({ isActive }) =>
                     `block rounded-md px-3 py-2 text-sm font-medium ${
                       isActive ? 'bg-teal-50 text-teal-900' : 'text-slate-700 hover:bg-slate-100'

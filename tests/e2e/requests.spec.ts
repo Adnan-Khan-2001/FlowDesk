@@ -62,6 +62,8 @@ test('a rejection needs a reason, and the requester can read it', async ({ brows
   await submitLaptopRequest(requester)
   await manager.goto(new URL(requester.url()).pathname)
 
+  await expect(manager.getByRole('button', { name: 'Reject' })).toBeVisible()
+  await expect(manager.getByRole('link', { name: 'My requests' })).not.toHaveAttribute('aria-current')
   await manager.getByRole('button', { name: 'Reject' }).click()
   await expect(manager.getByText('Enter a reason for rejecting this request.')).toBeVisible()
   await manager.getByLabel(/^Comment/).fill('No budget this quarter')
