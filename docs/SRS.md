@@ -140,7 +140,7 @@ As a user, I want in-app notifications so that I know when I need to act.
 
 ## Changes from the project specification
 
-The owner approved these in WO-01. They add to or alter `PROJECT_SPEC.md`.
+The owner approved C-1 to C-5 in WO-01 and C-6 in WO-03. They add to or alter `PROJECT_SPEC.md`.
 
 | ID | Change | Reason |
 |---|---|---|
@@ -149,4 +149,4 @@ The owner approved these in WO-01. They add to or alter `PROJECT_SPEC.md`.
 | C-3 | Add `CreatedAt`, `SubmittedAt`, `CompletedAt`, `CurrentStepSequence` and `Number` to `Request` | Needed for the date filter, cycle time, inbox query and a readable reference. |
 | C-4 | Add `DueHours` to `WorkflowVersion`, and `FromStatus` and `ToStatus` to `Activity` | Needed for configurable due times and a complete timeline. |
 | C-5 | Add supporting endpoints, marked "Added" in [api.md](api.md) | The specification has no way to sign in, edit a draft, deactivate a type, list agents or mark a notification as read. |
-| C-6 | Add `Sequence` to `Activity` and `RequestId` to `Notification` (added in WO-03, awaiting approval) | One approval can record two changes at the same moment, and a notification should link to its request. |
+| C-6 | Add `Sequence` to `Activity` and `RequestId` to `Notification` (approved in WO-03) | One approval can record two changes at the same moment, and a notification should link to its request. |

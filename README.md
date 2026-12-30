@@ -2,7 +2,7 @@
 
 Internal request and approval management: employees submit IT, HR or procurement requests, approvers decide them in sequence, and agents fulfil them.
 
-> **Status: in development.** Sign-in and the full request workflow work through the API. The screens for them come next; see the [work orders](docs/work-orders.md).
+> **Status: in development.** The full request workflow works, from template to completion. The management dashboard comes next; see the [work orders](docs/work-orders.md).
 >
 > This is a personal demonstration project by Adnan Khan, built with AI assistance. It is not a former employer's system, and all accounts and data are synthetic.
 

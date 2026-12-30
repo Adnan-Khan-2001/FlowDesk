@@ -50,7 +50,7 @@ The commands are in the [README](../README.md).
 - Hosting behind a proxy needs forwarded-header settings, to be added in WO-06.
 - An account locks for five minutes after five wrong passwords. There is no limit on attempts by network address.
 
-## WO-03 Domain and API (2026-12-30): awaiting owner review
+## WO-03 Domain and API (2026-12-30): accepted
 
 **Done:** versioned templates, draft and submission, sequential approval, rejection, cancellation, assignment, fulfilment, request history, notifications, and role-based visibility. Three sample request types are seeded.
 
@@ -76,3 +76,33 @@ The commands are in the [README](../README.md).
 **Known limitations**
 - Loading a request also loads every version of its template. This is fine at demo scale and will be reviewed in WO-05.
 - There are no screens for requests until WO-04. The dashboard arrives in WO-05.
+
+## WO-04 User interface (2026-12-30): awaiting owner review
+
+**Done:** home page with live counts, request lists with filters, request form built from the template, request details with approvals and history, approval inbox, agent queue, template editor and notifications.
+
+**Checks run on the development machine**
+
+| Check | Result |
+|---|---|
+| Unit tests | 105 passed |
+| Integration tests on LocalDB | 54 passed |
+| Browser tests in Edge, at desktop and mobile sizes | 22 passed |
+| Automated WCAG 2.1 AA checks (axe) on 8 kinds of screen | No violations |
+| Web lint and build | Passed |
+
+Automated accessibility checks find only some problems. A manual check with a screen reader has not been done.
+
+**Decisions**
+- The server tells each screen which actions the user can take. A unit test checks that this list matches the rules exactly, for every status and kind of user.
+- List filters are kept in the page address, so a filtered list can be bookmarked.
+
+**Defects found by the browser tests and fixed**
+- An approver whose colleague had already decided a request was told that it did not exist. They now get a conflict and a clear message. The earlier test covered only simultaneous approvals.
+- Leaving a page while it was loading was logged on the server as a crash.
+
+**Measured:** after the first use of each feature, creating, editing, submitting and listing requests each took a median of 11 to 24 ms on the development machine. The first use after a restart took up to 1.5 seconds. This was one user on a debug build, not a load test.
+
+**Known limitations**
+- The template editor and the request type list load at most 100 request types.
+- Notifications refresh when the user changes page, not live.

@@ -16,7 +16,7 @@ Status: approved in WO-01. An OpenAPI document will be generated from the code i
 | 401 | Not signed in |
 | 403 | The user's role does not allow the action, or they can see the resource but may not do this to it |
 | 404 | The resource does not exist, or the user may not see it |
-| 409 | The action does not fit the current state, or `rowVersion` is stale |
+| 409 | The action does not fit the current state, `rowVersion` is stale, or a colleague has already decided the step |
 
 ## Endpoints
 
@@ -55,6 +55,8 @@ Status: approved in WO-01. An OpenAPI document will be generated from the code i
 | POST /api/requests/{id}/start | Assigned agent | Start work | Spec |
 | POST /api/requests/{id}/complete | Assigned agent | Complete work | Spec |
 | POST /api/requests/{id}/cancel | Owner | Cancel before the first approval | Spec |
+
+Request details include `allowedActions`: what the current user can do now, such as `["Approve", "Reject"]`. Screens use it to decide which buttons to show. The server still checks every action.
 
 `GET /api/requests` accepts these filters:
 
