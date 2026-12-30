@@ -97,7 +97,7 @@ Two safeguards protect against simultaneous decisions. The row version detects a
 | Development | SQL Server LocalDB | Daily work; integration tests create and drop their own database |
 | CI (GitHub Actions) | SQL Server container, released version | Build, lint, unit, integration and browser tests |
 | Docker Compose | SQL Server container | Reproducible local demo |
-| Hosted demo | To be decided in WO-06, after costs are confirmed | Public demo |
+| Hosted demo | Not set up; the options are in [deployment.md](deployment.md) | Public demo |
 
 The code avoids features specific to SQL Server 2025, so JSON is stored as `nvarchar(max)` with an `ISJSON` check.
 

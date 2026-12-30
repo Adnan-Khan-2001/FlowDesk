@@ -8,8 +8,8 @@ Each work order stops for owner review. The next one starts only after approval,
 | WO-02 Foundation | Accepted |
 | WO-03 Domain and API | Accepted |
 | WO-04 User interface | Accepted |
-| WO-05 Reporting and reliability | Awaiting owner review |
-| WO-06 Release | Not started |
+| WO-05 Reporting and reliability | Accepted |
+| WO-06 Release | Awaiting owner review |
 
 ## WO-01 Discovery
 **Deliver:** business and software requirements, architecture, data model, API contract, ADR-001.

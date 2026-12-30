@@ -107,7 +107,7 @@ Automated accessibility checks find only some problems. A manual check with a sc
 - The template editor and the request type list load at most 100 request types.
 - Notifications refresh when the user changes page, not live.
 
-## WO-05 Reporting and reliability (2026-12-30): awaiting owner review
+## WO-05 Reporting and reliability (2026-12-30): accepted
 
 **Done:** management dashboard with date filters, type and date filters on every request list, 30 sample requests covering every status, and a review of indexes and query plans.
 
@@ -135,3 +135,19 @@ Automated accessibility checks find only some problems. A manual check with a sc
 **Known limitations**
 - Dates in filters are UTC, so a request created near midnight local time can fall on the neighbouring day.
 - The timings are from one user on a debug build, not a load test.
+
+## WO-06 Release (2026-12-30): awaiting owner review
+
+**Done:** full test run, [test report](test-report.md), [deployment guide](deployment.md), [demo script](demo-script.md), [case study](case-study.md), seven screenshots of the running application, and a `reset` command that restores the demo data.
+
+The results are in the test report.
+
+**Decisions**
+- `reset` deletes data, so it refuses to run unless `Seed:AllowReset` is `true`.
+- Hosting behind an HTTPS proxy needs settings only, no code. This was checked with a release build and a simulated proxy.
+
+**Defect found and fixed:** opening someone else's request highlighted "My requests" in the menu.
+
+**Still open**
+- The application is not deployed. The owner chooses the host first; the options and costs are in the deployment guide.
+- The owner still has to run the demo and check every claim, especially the contribution section of the case study.

@@ -2,9 +2,19 @@
 
 Internal request and approval management: employees submit IT, HR or procurement requests, approvers decide them in sequence, and agents fulfil them.
 
-> **Status: in development.** The full request workflow and the management dashboard work. The release work comes next; see the [work orders](docs/work-orders.md).
->
 > This is a personal demonstration project by Adnan Khan, built with AI assistance. It is not a former employer's system, and all accounts and data are synthetic.
+
+![Dashboard with open and overdue requests, and counts by status and type](docs/screenshots/dashboard.png)
+
+The [case study](docs/case-study.md) explains the problem, the design decisions and the limitations. More [screenshots](docs/screenshots) show the other screens.
+
+## What it does
+
+- Request forms and approval routes that an admin can change, without affecting requests already submitted
+- Approvals in sequence, with nobody able to approve their own request
+- A full history of who did what, and when
+- Lists and a dashboard limited to what each person may see
+- Clear conflict messages when two people act on the same request
 
 ## Stack
 
@@ -46,6 +56,13 @@ You need the .NET 10 SDK (10.0.300 or a later 10.0 version), Node.js 24 and SQL 
    ```
 
 5. Open http://localhost:5173 and sign in with an account below.
+
+To bring the sample data back to its original state, run the command below. It deletes every request in the database.
+
+```powershell
+$env:Seed__AllowReset = "true"
+dotnet run --project src/FlowDesk.Api -- reset
+```
 
 To use a different SQL Server, set the `ConnectionStrings__FlowDesk` environment variable.
 
@@ -97,6 +114,6 @@ npm --prefix tests/e2e test
 
 ## Documentation
 
-[Business requirements](docs/BRD.md) · [Software requirements](docs/SRS.md) · [Architecture](docs/architecture.md) · [Data model](docs/erd.md) · [API contract](docs/api.md) · [ADR-001](docs/ADR-001.md) · [Progress](docs/progress.md)
+[Business requirements](docs/BRD.md) · [Software requirements](docs/SRS.md) · [Architecture](docs/architecture.md) · [Data model](docs/erd.md) · [API contract](docs/api.md) · [ADR-001](docs/ADR-001.md) · [Test report](docs/test-report.md) · [Deployment](docs/deployment.md) · [Demo script](docs/demo-script.md) · [Case study](docs/case-study.md) · [Progress](docs/progress.md)
 
 An OpenAPI document is available at http://localhost:5080/openapi/v1.json in development.
