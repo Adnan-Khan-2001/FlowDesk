@@ -71,12 +71,13 @@ function SignedInShell({ user }: { user: CurrentUser }) {
         Skip to content
       </a>
 
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
-        <Link to="/" className="font-semibold text-teal-900">
+      <header className="app-header">
+        <Link to="/" className="brand">
+          <span aria-hidden="true" className="brand-mark" />
           FlowDesk
         </Link>
         <div className="flex min-w-0 items-center gap-3">
-          <span className="hidden truncate text-sm sm:inline">{user.displayName}</span>
+          <div className="account"><span aria-hidden="true" className="avatar">{user.displayName.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</span><span className="hidden truncate text-sm font-medium sm:inline">{user.displayName}</span></div>
           <Link to="/notifications" className={secondaryLinkStyle}>
             Notifications
             {unreadCount > 0 && (
@@ -93,7 +94,8 @@ function SignedInShell({ user }: { user: CurrentUser }) {
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
-        <nav aria-label="Main" className="border-b border-slate-200 bg-white p-3 md:w-56 md:border-r md:border-b-0">
+        <nav aria-label="Main" className="workspace-nav">
+          <p className="nav-label">Workspace</p>
           <ul className="flex gap-1 overflow-x-auto md:flex-col">
             {navigationFor(user.roles).map((item) => (
               <li key={item.to} className="shrink-0">
@@ -101,9 +103,7 @@ function SignedInShell({ user }: { user: CurrentUser }) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `block rounded-md px-3 py-2 text-sm font-medium ${
-                      isActive ? 'bg-teal-50 text-teal-900' : 'text-slate-700 hover:bg-slate-100'
-                    }`
+                    `nav-link ${isActive ? 'active' : ''}`
                   }
                 >
                   {item.label}
@@ -113,7 +113,7 @@ function SignedInShell({ user }: { user: CurrentUser }) {
           </ul>
         </nav>
 
-        <main ref={content} id="content" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none md:p-8">
+        <main ref={content} id="content" tabIndex={-1} className="workspace-main">
           {error && (
             <div className="mb-4">
               <ErrorMessage>{error}</ErrorMessage>

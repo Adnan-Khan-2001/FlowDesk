@@ -3,7 +3,7 @@ import { Navigate } from 'react-router'
 import { useSession } from '../auth/session'
 import { Button } from '../ui/Button'
 
-const inputStyle = 'mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2'
+const inputStyle = 'field'
 
 export function LoginPage() {
   const { state, signIn } = useSession()
@@ -26,45 +26,60 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <title>Sign in · FlowDesk</title>
-        <h1 className="text-2xl font-semibold">Sign in to FlowDesk</h1>
-        <p className="mt-1 text-sm text-slate-600">Request and approval management</p>
+    <main className="login-shell">
+      <aside className="login-intro" aria-label="FlowDesk product overview">
+        <div className="brand"><span className="brand-mark" aria-hidden="true" />FlowDesk</div>
+        <div className="my-10">
+          <p className="login-tagline">Keep every request moving.</p>
+          <p className="mt-4 max-w-md text-base leading-relaxed">A single workspace for submitting requests, reviewing approvals and completing work.</p>
+          <ol className="mt-8 hidden max-w-md gap-3 md:grid">
+            <li className="login-step"><span aria-hidden="true">1</span>Submit a request</li>
+            <li className="login-step"><span aria-hidden="true">2</span>Review and approve</li>
+            <li className="login-step"><span aria-hidden="true">3</span>Assign and complete</li>
+          </ol>
+        </div>
+        <p className="text-xs">Personal demonstration project</p>
+      </aside>
+      <div className="login-content">
+        <div className="login-form">
+          <title>Sign in · FlowDesk</title>
+          <h1 className="page-title">Sign in to FlowDesk</h1>
+          <p className="mt-1 text-sm text-slate-600">Request and approval management</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="userName" className="text-sm font-medium">
-              Email
-            </label>
-            <input id="userName" name="userName" type="email" autoComplete="username" required className={inputStyle} />
-          </div>
-          <div>
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className={inputStyle}
-            />
-          </div>
-          {error && (
-            <p role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">
-              {error}
-            </p>
-          )}
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? 'Signing in…' : 'Sign in'}
-          </Button>
-        </form>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="userName" className="text-sm font-medium">
+                Email
+              </label>
+              <input id="userName" name="userName" type="email" autoComplete="username" required className={inputStyle} />
+            </div>
+            <div>
+              <label htmlFor="password" className="text-sm font-medium">
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                className={inputStyle}
+              />
+            </div>
+            {error && (
+              <p role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">
+                {error}
+              </p>
+            )}
+            <Button type="submit" disabled={busy} className="w-full">
+              {busy ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
 
-        <p className="mt-8 text-xs text-slate-600">
-          Personal demonstration project. All accounts and data are synthetic.
-        </p>
+          <p className="mt-8 text-xs text-slate-600">
+            All accounts and data are synthetic.
+          </p>
+        </div>
       </div>
     </main>
   )

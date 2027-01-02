@@ -29,9 +29,10 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" />
+      <p className="-mt-3 mb-6 text-sm text-slate-600">Track request volume, approval progress and fulfilment performance.</p>
       {!isAdmin && <p className="mb-4 text-sm text-slate-700">These figures count only the requests you can see.</p>}
 
-      <search className="mb-6 flex flex-wrap items-end gap-3">
+      <search className="filter-bar">
         <DateFilters value={value} setFilter={setFilter} />
         {query.size > 0 && (
           <Button variant="secondary" onClick={clear}>
@@ -46,9 +47,19 @@ export function DashboardPage() {
         <Loading />
       ) : (
         <div className="space-y-6">
-          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Tile label="All requests">{data.total}</Tile>
-            <Tile label="Open">{data.open}</Tile>
+          <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+          <section className="spotlight" aria-label="Request workload">
+            <h2>Request workload</h2>
+            <dl className="mt-5 grid grid-cols-2 gap-4">
+              <div><dt className="text-sm spotlight-muted">All requests</dt><dd className="mt-1 text-4xl font-bold tabular-nums">{data.total}</dd></div>
+              <div><dt className="text-sm spotlight-muted">Open</dt><dd className="mt-1 text-4xl font-bold tabular-nums">{data.open}</dd></div>
+            </dl>
+            <div className="mt-5 spotlight-track" aria-hidden="true">
+              <div className="spotlight-fill" style={{ width: percent(data.open, data.total) }} />
+            </div>
+            <p className="mt-2 text-sm spotlight-muted">{percent(data.open, data.total)} of all requests are open</p>
+          </section>
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <Tile label="Overdue" note={data.open > 0 ? `${percent(data.overdue, data.open)} of open requests` : undefined}>
               {overdueLink && data.overdue > 0 ? (
                 <Link to={overdueLink} className={linkStyle}>
@@ -62,12 +73,13 @@ export function DashboardPage() {
               {formatHours(data.medianCycleHours)}
             </Tile>
           </dl>
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          </div>
+          <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
             <BarTable
               title="Requests by status"
               category="Status"
               total={data.total}
-              rows={data.byStatus.map((s) => ({ label: statusLabels[s.status], count: s.count, to: listLink('status', s.status) }))}
+              rows={data.byStatus.map((s) => ({ label: statusLabels[s.status], count: s.count, to: listLink('status', s.status), color: statusColors[s.status] }))}
             />
             <BarTable
               title="Requests by type"
@@ -82,6 +94,8 @@ export function DashboardPage() {
   )
 }
 
+const statusColors: Record<string, string> = { Draft: "#a3acb9", Submitted: "#5b8cad", InReview: "#d2a157", Approved: "#4c9990", InProgress: "#1d7f79", Completed: "#23875c", Rejected: "#c16f67", Cancelled: "#a3acb9" }
+
 function percent(part: number, whole: number): string {
   return whole === 0 ? '0%' : `${Math.round((part / whole) * 100)}%`
 }
@@ -93,7 +107,7 @@ function formatHours(hours: number | null): string {
 
 function Tile({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   return (
-    <div className={cardStyle}>
+    <div className={`metric ${label === 'Overdue' ? "metric-attention" : ""}`}>
       <dt className="text-sm text-slate-700">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold">{children}</dd>
       {note && <dd className="mt-1 text-xs text-slate-600">{note}</dd>}
@@ -105,15 +119,15 @@ interface BarRow {
   label: string
   count: number
   to?: string
+  color?: string
 }
 
 /** A bar chart built as a table, so every value is readable without the bars. */
 function BarTable({ title, category, total, rows }: { title: string; category: string; total: number; rows: BarRow[] }) {
-  const largest = Math.max(1, ...rows.map((row) => row.count))
   return (
     <section className={cardStyle}>
       <table className="w-full text-left text-sm">
-        <caption className="mb-3 text-left text-base font-medium">{title}</caption>
+        <caption className="mb-5 text-left text-base font-semibold">{title}</caption>
         <thead className="sr-only">
           <tr>
             <th scope="col">{category}</th>
@@ -142,8 +156,8 @@ function BarTable({ title, category, total, rows }: { title: string; category: s
               </th>
               <td className="py-1.5">
                 <div className="grid grid-cols-[1fr_2rem] items-center gap-2 text-right tabular-nums">
-                  <div className="border-l border-slate-300" aria-hidden="true">
-                    <div className="h-3 rounded-r-sm bg-teal-700" style={{ width: `${(row.count / largest) * 100}%` }} />
+                  <div className="bar-track" aria-hidden="true">
+                    <div className="bar-fill" style={{ width: `${total === 0 ? 0 : (row.count / total) * 100}%`, backgroundColor: row.color }} />
                   </div>
                   {row.count}
                 </div>

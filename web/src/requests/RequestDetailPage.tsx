@@ -68,7 +68,7 @@ export function RequestDetailPage() {
 
 function Details({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="mt-3 grid grid-cols-[9rem_1fr] gap-x-3 gap-y-2 text-sm">
+    <dl className="mt-3 grid grid-cols-[minmax(6rem,0.8fr)_minmax(0,1.2fr)] gap-x-3 gap-y-2 text-sm">
       {rows.map(([term, value]) => (
         <div key={term} className="contents">
           <dt className="text-slate-600">{term}</dt>
@@ -88,7 +88,7 @@ function answerText(field: FormField, answer: Answer | undefined): string {
 function Answers({ request }: { request: RequestDetail }) {
   return (
     <section aria-labelledby="answers-heading" className={cardStyle}>
-      <h2 id="answers-heading" className="font-medium">
+      <h2 id="answers-heading" className="font-semibold">
         Details
       </h2>
       <Details rows={request.formSchema.fields.map((field) => [field.label, answerText(field, request.payload[field.key])])} />
@@ -107,7 +107,7 @@ function Summary({ request }: { request: RequestDetail }) {
   if (request.completedAt) rows.push(['Completed', formatDateTime(request.completedAt)])
   return (
     <section aria-labelledby="summary-heading" className={cardStyle}>
-      <h2 id="summary-heading" className="font-medium">
+      <h2 id="summary-heading" className="font-semibold">
         Summary
       </h2>
       <Details rows={rows} />
@@ -125,15 +125,15 @@ function stepState(step: ApprovalStep): string {
 function Approvals({ steps }: { steps: ApprovalStep[] }) {
   return (
     <section aria-labelledby="approvals-heading" className={cardStyle}>
-      <h2 id="approvals-heading" className="font-medium">
+      <h2 id="approvals-heading" className="font-semibold">
         Approvals
       </h2>
-      <ol className="mt-3 space-y-3 text-sm">
+      <ol className="mt-5 space-y-3 text-sm">
         {steps.map((step, index) => (
-          <li key={step.sequence} className="flex gap-3">
-            <span className="text-slate-600">{index + 1}.</span>
+          <li key={step.sequence} className={`flex items-start gap-3 rounded-xl border p-3 ${step.isCurrent ? 'border-teal-300 bg-teal-50' : 'border-slate-200'}`}>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${step.decision === 'Approved' ? 'bg-green-100 text-green-900' : step.decision === 'Rejected' ? 'bg-red-100 text-red-900' : step.isCurrent ? 'bg-teal-800 text-white' : 'bg-slate-100 text-slate-600'}`}>{step.decision === 'Approved' ? '✓' : step.decision === 'Rejected' ? '×' : index + 1}<span className="sr-only">Step {index + 1}</span></span>
             <div className="min-w-0">
-              <p className="font-medium">{approverRoleLabels[step.approverRole]}</p>
+              <p className="font-semibold">{approverRoleLabels[step.approverRole]}</p>
               <p className="text-slate-700">{stepState(step)}</p>
               {step.comment && <p className="mt-1 break-words whitespace-pre-wrap">“{step.comment}”</p>}
             </div>
@@ -147,14 +147,14 @@ function Approvals({ steps }: { steps: ApprovalStep[] }) {
 function Timeline({ request }: { request: RequestDetail }) {
   return (
     <section aria-labelledby="timeline-heading" className={cardStyle}>
-      <h2 id="timeline-heading" className="font-medium">
+      <h2 id="timeline-heading" className="font-semibold">
         History
       </h2>
       <ol className="mt-3 space-y-3 border-l border-slate-300 pl-4 text-sm">
         {request.timeline.map((entry, index) => (
           <li key={index}>
             <p>
-              <span className="font-medium">{entry.actor.displayName}</span> {activityLabels[entry.action]}
+              <span className="font-semibold">{entry.actor.displayName}</span> {activityLabels[entry.action]}
             </p>
             <p className="text-slate-600">
               <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>

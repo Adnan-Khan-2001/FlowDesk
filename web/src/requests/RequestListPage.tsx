@@ -93,7 +93,7 @@ function RequestTable({ requests, showRequester }: { requests: RequestSummary[];
   return (
     // Focusable, so keyboard users can scroll a table that is wider than the screen.
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <section aria-label="Requests" tabIndex={0} className="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <section aria-label="Requests" tabIndex={0} className="table-panel">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-700">
           <tr>

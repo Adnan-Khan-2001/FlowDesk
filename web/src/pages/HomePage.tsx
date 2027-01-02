@@ -44,6 +44,7 @@ export function HomePage() {
           </Link>
         )}
       </PageHeader>
+      <p className="mb-6 text-sm text-slate-600">Your request queues and outstanding work, based on your assigned roles.</p>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards
           .filter((card) => user.roles.includes(card.role))
@@ -62,12 +63,12 @@ export function HomePage() {
 function CountCard({ card }: { card: Card }) {
   const { data, error } = useApi<Page<RequestSummary>>(`/api/requests?${card.query}&pageSize=1`)
   return (
-    <li className={cardStyle}>
+    <li className={`${cardStyle} flex flex-col items-start gap-2`}>
       <h2 className="text-sm text-slate-700">{card.label}</h2>
       {error ? (
         <p className="my-2 text-sm text-red-800">{messageOf(error)}</p>
       ) : (
-        <p className="my-1 text-3xl font-semibold">{data ? data.totalCount : '…'}</p>
+        <p className="my-1 text-4xl font-bold tracking-tight tabular-nums">{data ? data.totalCount : '…'}</p>
       )}
       <Link to={card.to} className={`text-sm ${linkStyle}`}>
         {card.linkText}
