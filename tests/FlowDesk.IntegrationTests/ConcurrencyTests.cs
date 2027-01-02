@@ -1,10 +1,13 @@
+using System.Data.Common;
 using System.Net;
 using FlowDesk.Application.Accounts;
 using FlowDesk.Application.Common;
 using FlowDesk.Domain.Common;
 using FlowDesk.Domain.Requests;
 using FlowDesk.Infrastructure.Persistence;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FlowDesk.IntegrationTests;
@@ -76,6 +79,25 @@ public class ConcurrencyTests(FlowDeskApp app)
     }
 
     [Fact]
+    public async Task Request_that_changes_while_it_is_being_read_counts_as_stale()
+    {
+        var type = await app.CreateTypeAsync("Manager", "Finance");
+        using var requester = await app.SignInAsync("requester");
+        using var first = await app.SignInAsync("manager");
+        var request = await requester.SubmitNewAsync(type.Id);
+        var pause = new BeforeSecondQuery();
+        await using var slowApp = app.WithWebHostBuilder(host => host.ConfigureTestServices(
+            services => services.ConfigureDbContext<FlowDeskDbContext>(options => options.AddInterceptors(pause))));
+        await using var scope = slowApp.Services.CreateAsyncScope();
+
+        // The request and its approvals are read by separate queries. The colleague decides between them.
+        await Assert.ThrowsAsync<ConflictException>(
+            () => LoadAsync(scope, request.Id, "manager2", () => pause.Action = () => first.DoAsync(request, "approve")));
+
+        Assert.Null(pause.Action);
+    }
+
+    [Fact]
     public async Task Failure_while_saving_leaves_nothing_behind()
     {
         var type = await app.CreateTypeAsync("Manager");
@@ -112,13 +134,34 @@ public class ConcurrencyTests(FlowDeskApp app)
     }
 
     private static async Task<(IWorkflowStore Store, Request Request, Actor Actor)> LoadAsync(
-        AsyncServiceScope scope, Guid requestId, string userName)
+        AsyncServiceScope scope, Guid requestId, string userName, Action? beforeReading = null)
     {
         var services = scope.ServiceProvider;
         var userId = await services.GetRequiredService<FlowDeskDbContext>().Users
             .Where(u => u.UserName == $"{userName}@flowdesk.example").Select(u => u.Id).SingleAsync(Cancellation);
         var actor = (await services.GetRequiredService<IUserDirectory>().FindActorAsync(userId, Cancellation))!;
         var store = services.GetRequiredService<IWorkflowStore>();
+        beforeReading?.Invoke();
         return (store, (await store.FindRequestAsync(requestId, actor, Cancellation))!, actor);
+    }
+
+    /// <summary>Runs an action once, between the first and the second query that follow after it was set.</summary>
+    private sealed class BeforeSecondQuery : DbCommandInterceptor
+    {
+        private int _queries;
+
+        public Func<Task>? Action { get; set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            if (Action is { } action && ++_queries == 2)
+            {
+                Action = null;
+                await action();
+            }
+
+            return result;
+        }
     }
 }

@@ -13,14 +13,25 @@ internal sealed class WorkflowStore(FlowDeskDbContext db) : IWorkflowStore
     private const int UniqueConstraintViolation = 2627;
     private const int UniqueIndexViolation = 2601;
 
-    public Task<Request?> FindRequestAsync(Guid id, Actor actor, CancellationToken cancellationToken) =>
-        db.Requests
+    public async Task<Request?> FindRequestAsync(Guid id, Actor actor, CancellationToken cancellationToken)
+    {
+        var request = await db.Requests
             .VisibleTo(actor)
             .WithTemplate()
             .Include(r => r.Approvals)
             .Include(r => r.Activities)
             .AsSplitQuery()
             .SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+        // These are separate queries. If someone saved a change in between, old and new data would be mixed.
+        if (request is not null
+            && !await db.Requests.AnyAsync(r => r.Id == id && r.RowVersion == request.RowVersion, cancellationToken))
+        {
+            throw ConflictException.Stale();
+        }
+
+        return request;
+    }
 
     public Task<bool> WasDecidedByAnotherAsync(Guid id, Actor actor, CancellationToken cancellationToken)
     {
