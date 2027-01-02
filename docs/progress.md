@@ -136,7 +136,7 @@ Automated accessibility checks find only some problems. A manual check with a sc
 - Dates in filters are UTC, so a request created near midnight local time can fall on the neighbouring day.
 - The timings are from one user on a debug build, not a load test.
 
-## WO-06 Release (2026-12-30): awaiting owner review
+## WO-06 Release (2026-12-30): accepted
 
 **Done:** full test run, [test report](test-report.md), [deployment guide](deployment.md), [demo script](demo-script.md), [case study](case-study.md), seven screenshots of the running application, and a `reset` command that restores the demo data.
 
@@ -149,5 +149,5 @@ The results are in the test report.
 **Defect found and fixed:** opening someone else's request highlighted "My requests" in the menu.
 
 **Still open**
-- The application is not deployed. The owner chooses the host first; the options and costs are in the deployment guide.
+- The application is not deployed. The owner decided to host all portfolio projects together once they are built; the options and costs are in the deployment guide.
 - The owner still has to run the demo and check every claim, especially the contribution section of the case study.
