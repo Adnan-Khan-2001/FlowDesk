@@ -1,13 +1,13 @@
 # FlowDesk: Test Report
 
-Run on 2026-12-30 on the development machine: Windows 11, .NET SDK 10.0.303, SQL Server LocalDB 2025 (pre-release) and Microsoft Edge.
+Run on 2027-01-02, after the visual redesign, on the development machine: Windows 11, .NET SDK 10.0.303, SQL Server LocalDB 2025 (pre-release) and Microsoft Edge.
 
 ## Results
 
 | Suite | Tests | Passed | Failed |
 |---|---|---|---|
 | Unit | 105 | 105 | 0 |
-| Integration, against a real SQL Server database | 70 | 70 | 0 |
+| Integration, against a real SQL Server database | 71 | 71 | 0 |
 | Browser, 13 tests at desktop and mobile sizes | 26 | 26 | 0 |
 
 | Other check | Result |
@@ -28,7 +28,7 @@ These are the tests listed in [SRS.md](SRS.md).
 |---|---|
 | Unauthorized reads, for each role | `AccessTests` |
 | Self-approval refused | `RequestLifecycleTests`, `RequestWorkflowTests` |
-| Two simultaneous approvals produce one decision | `ConcurrencyTests` |
+| Two simultaneous approvals produce one decision, also when one is saved while the other is still reading | `ConcurrencyTests` |
 | Missing and invalid form fields | `FormSchemaTests`, `RequestWorkflowTests` |
 | New template version leaves submitted requests unchanged | `RequestWorkflowTests` |
 | Rejection without a reason refused | `RequestLifecycleTests`, `RequestWorkflowTests` |
@@ -47,6 +47,7 @@ These are the tests listed in [SRS.md](SRS.md).
 | Error responses named fields `Password` instead of `password` | Integration test | Names now follow the API contract |
 | Leaving a page while it was loading was logged as a crash | Browser test | Cancelled requests are no longer treated as errors |
 | Opening someone else's request highlighted "My requests" in the menu | Review of the screenshots | The menu now highlights that entry only on the list itself |
+| In rare cases, the second of two simultaneous approvers saw a server error instead of a conflict. No wrong decision was saved. | Integration test, on a busy computer | A request that changes while it is being read now counts as changed. A new test causes this timing every time. |
 
 ## Not tested
 

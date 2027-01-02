@@ -2,7 +2,7 @@
 
 Status: approved in WO-01
 
-FlowDesk is a personal demonstration project by Adnan Khan, built with AI assistance. It is not a former employer's system, and all data in it is synthetic.
+FlowDesk is a personal demonstration project by Adnan Raees Khan, built with AI assistance. It is not an employer's system, and all data in it is synthetic.
 
 ## Problem
 

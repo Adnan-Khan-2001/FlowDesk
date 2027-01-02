@@ -2,7 +2,7 @@
 
 FlowDesk is a web application for internal requests. Employees ask for things such as a laptop or an employment letter, the right people approve in order, and an agent does the work.
 
-It is a personal demonstration project by Adnan Khan, built with AI assistance. It has no real users, and all accounts and data are synthetic.
+It is a personal demonstration project by Adnan Raees Khan, built with AI assistance. It has no real users, and all accounts and data are synthetic.
 
 ![Dashboard with open and overdue requests, and counts by status and type](screenshots/dashboard.png)
 
@@ -50,7 +50,7 @@ See the [architecture](architecture.md), [data model](erd.md) and [API contract]
 
 ## Testing
 
-105 unit tests, 70 integration tests against a real SQL Server database, and 26 browser test runs at desktop and mobile sizes all pass. The [test report](test-report.md) links them to the requirements and lists what has not been tested.
+105 unit tests, 71 integration tests against a real SQL Server database, and 26 browser test runs at desktop and mobile sizes all pass. The [test report](test-report.md) links them to the requirements and lists what has not been tested.
 
 ## Limitations
 

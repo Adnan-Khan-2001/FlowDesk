@@ -2,7 +2,7 @@
 
 Internal request and approval management: employees submit IT, HR or procurement requests, approvers decide them in sequence, and agents fulfil them.
 
-> This is a personal demonstration project by Adnan Khan, built with AI assistance. It is not a former employer's system, and all accounts and data are synthetic.
+> This is a personal demonstration project by Adnan Raees Khan, built with AI assistance. It is not an employer's system, and all accounts and data are synthetic.
 
 ![Dashboard with open and overdue requests, and counts by status and type](docs/screenshots/dashboard.png)
 

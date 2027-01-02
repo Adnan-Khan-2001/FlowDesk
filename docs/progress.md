@@ -151,3 +151,11 @@ The results are in the test report.
 **Still open**
 - The application is not deployed. The owner decided to host all portfolio projects together once they are built; the options and costs are in the deployment guide.
 - The owner still has to run the demo and check every claim, especially the contribution section of the case study.
+
+## Visual redesign (2027-01-02): ready for the owner's review
+
+**Done:** a new look with its own colours, a side menu, a redesigned sign-in page, a dashboard that starts with the workload, and approval steps that stand out on a request. The rules, permissions and API are unchanged. All screenshots were taken again from the running application.
+
+**Checks:** 105 unit tests, 71 integration tests and 26 browser test runs passed.
+
+**Defect found and fixed:** a request is read by several queries. If a colleague's approval was saved between them, the second approver got a server error. The application now checks that the request did not change while it was being read, and reports a conflict if it did.
